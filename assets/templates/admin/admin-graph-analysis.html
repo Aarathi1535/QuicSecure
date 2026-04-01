@@ -1,0 +1,652 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>QUICSecure - Graph Analysis</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="{% static 'img/favicon.ico' %}" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Exo+2:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="{% static 'lib/animate/animate.min.css' %}" rel="stylesheet">
+    <link href="{% static 'lib/owlcarousel/assets/owl.carousel.min.css' %}" rel="stylesheet">
+    <link href="{% static 'lib/lightbox/css/lightbox.min.css' %}" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+
+    <!-- SweetAlert -->
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    <style>
+        :root {
+            --dark-bg: #f8f9fa;
+            --panel: #ffffff;
+            --panel2: #f1f3f5;
+            --text: #212529;
+            --muted: #6c757d;
+            --border: rgba(0,0,0,0.1);
+            --red: #e01c2e;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text);
+            font-family: var(--body-font);
+            font-weight: 300;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.06) 2px,
+                rgba(0,0,0,0.06) 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        #spinner {
+            background: var(--dark-bg) !important;
+        }
+        .spinner-border {
+            color: var(--red) !important;
+        }
+
+        .topbar {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+        }
+        .topbar-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0.6rem 0;
+        }
+        .topbar-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--muted);
+            letter-spacing: 0.06em;
+        }
+        .topbar-item .icon-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(224, 28, 46, 0.12);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--red);
+            font-size: 0.6rem;
+        }
+        .topbar-left, .topbar-right {
+            display: flex;
+            gap: 1.8rem;
+        }
+
+        .main-navbar {
+            background: rgba(13,13,15,0.92) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem !important;
+            position: sticky !important;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar-brand .brand-text {
+            font-family: var(--head);
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--red) !important;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .brand-text span {
+            color: #fff;
+        }
+        .main-navbar .nav-link {
+            font-family: var(--head);
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted) !important;
+            padding: 1.3rem 1rem !important;
+            position: relative;
+            transition: color 0.25s;
+        }
+        .main-navbar .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 1rem;
+            right: 1rem;
+            height: 2px;
+            background: var(--red);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        .main-navbar .nav-link:hover,
+        .main-navbar .nav-link.active {
+            color: #fff !important;
+        }
+        .main-navbar .nav-link:hover::after,
+        .main-navbar .nav-link.active::after {
+            transform: scaleX(1);
+        }
+        .main-navbar .dropdown-menu {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 0;
+            padding: 0.5rem 0;
+        }
+        .main-navbar .dropdown-item {
+            font-family: var(--head);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 0.6rem 1.5rem;
+            transition: all 0.2s;
+        }
+        .main-navbar .dropdown-item:hover {
+            background: rgba(224, 28, 46, 0.1);
+            color: var(--red);
+            padding-left: 2rem;
+        }
+
+        .content-section {
+            padding: 5rem 0;
+            min-height: calc(100vh - 400px);
+        }
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            justify-content: center;
+        }
+        .section-label .bar {
+            width: 40px; height: 2px;
+            background: var(--red);
+        }
+        .section-label span {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--red);
+        }
+        .section-title {
+            font-family: var(--head);
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text);
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .chart-container {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 3rem 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--red);
+        }
+
+        .site-footer {
+            background: var(--panel);
+            border-top: 1px solid var(--border);
+            padding: 5rem 0 3rem;
+        }
+        .footer-heading {
+            font-family: var(--head);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.75rem;
+        }
+        .footer-heading::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 28px; height: 2px;
+            background: var(--red);
+        }
+        .footer-contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 0.75rem;
+            font-family: var(--mono);
+        }
+        .footer-contact-item i { color: var(--red); font-size: 0.7rem; }
+        .footer-about-text {
+            font-size: 0.85rem;
+            line-height: 1.8;
+            color: var(--muted);
+            text-align: justify;
+        }
+        .footer-links a {
+            display: block;
+            font-family: var(--head);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            transition: color 0.2s, padding-left 0.2s;
+        }
+        .footer-links a:hover { color: var(--red); padding-left: 6px; }
+        .footer-social a {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 0.65rem;
+            transition: all 0.25s;
+            text-decoration: none;
+            margin-right: 0.4rem;
+        }
+        .footer-social a:hover {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fff;
+        }
+        .footer-map img {
+            filter: grayscale(1) brightness(0.45) sepia(0.2);
+            transition: filter 0.3s;
+        }
+        .footer-map img:hover { filter: grayscale(0.6) brightness(0.6); }
+
+        .copyright-bar {
+            background: #000;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            padding: 1rem 0;
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+        }
+        .copyright-bar a { color: var(--red); text-decoration: none; }
+
+        .back-to-top {
+            background: var(--red) !important;
+            border: none !important;
+            border-radius: 0 !important;
+            width: 42px !important; height: 42px !important;
+        }
+        .back-to-top:hover { background: var(--red-dim) !important; }
+
+        @media (max-width: 991px) {
+            .topbar { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Spinner Start -->
+    <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+    <!-- Spinner End -->
+
+    <!-- Topbar Start -->
+    <div class="topbar d-none d-lg-block">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <div class="topbar-item">
+                    <div class="icon-dot"><i class="fa fa-map-marker-alt"></i></div>
+                    Surampalem, Kakinada
+                </div>
+                <div class="topbar-item">
+                    <div class="icon-dot"><i class="fa fa-envelope-open"></i></div>
+                    Quicsecure05@gmail.com
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-item">
+                    <div class="icon-dot"><i class="fa fa-phone-alt"></i></div>
+                    98789432900
+                </div>
+                <div class="topbar-item">
+                    <div class="icon-dot"><i class="far fa-clock"></i></div>
+                    Mon – Sat &nbsp;08:00 AM – 05:00 PM
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Topbar End -->
+
+    <!-- Navbar Start -->
+    <nav class="navbar navbar-expand-lg main-navbar p-0">
+        <div class="container-fluid px-4 px-lg-5">
+            <a href="{% static 'index.html' %}" class="navbar-brand d-flex align-items-center">
+                <div class="brand-text">QUIC<span>Secure</span></div>
+            </a>
+            <button type="button" class="navbar-toggler border-0" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto py-4 py-lg-0">
+                    <a href="{% url 'admindashboard' %}" class="nav-item nav-link">Dashboard</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Users</a>
+                        <div class="dropdown-menu m-0">
+                            <a href="{% url 'pendingusers' %}" class="dropdown-item">Pending Users</a>
+                            <a href="{% url 'manageusers' %}" class="dropdown-item">All Users</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Models</a>
+                        <div class="dropdown-menu m-0">
+                            <a href="{% url 'RF_alg' %}" class="dropdown-item">Generate RF</a>
+                            <a href="{% url 'LR_alg' %}" class="dropdown-item">Generate LR</a>
+                            <a href="{% url 'SVM_alg' %}" class="dropdown-item">Generate SVM</a>
+                            <a href="{% url 'KNN_alg' %}" class="dropdown-item">Generate KNN</a>
+                        </div>
+                    </div>
+                    <a href="{% url 'admingraph' %}" class="nav-item nav-link active">Analytics</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Feedback</a>
+                        <div class="dropdown-menu m-0">
+                            <a href="{% url 'adminfeedback' %}" class="dropdown-item">User Feedback</a>
+                            <a href="{% url 'adminsentiment' %}" class="dropdown-item">Sentiment Analysis</a>
+                            <a href="{% url 'usergraph' %}" class="dropdown-item">Sentiment Graph</a>
+                        </div>
+                    </div>
+                    <a href="{% url 'adminlogout' %}" class="nav-item nav-link">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- Navbar End -->
+
+    <!-- Content Section Start -->
+    <div class="content-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="section-label wow fadeInUp" data-wow-delay="0.1s">
+                        <div class="bar"></div>
+                        <span>Performance Metrics</span>
+                        <div class="bar"></div>
+                    </div>
+                    <h2 class="section-title wow fadeInUp" data-wow-delay="0.2s">Algorithm Performance Analysis</h2>
+                    
+                    <div class="chart-container wow fadeInUp" data-wow-delay="0.3s">
+                        <canvas id="r2_scoreChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Content Section End -->
+
+    <!-- Chart.js Script -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        var rf = parseFloat("{{ RF|default:'0' }}");
+        var svm = parseFloat("{{ SVM|default:'0' }}");
+        var lr = parseFloat("{{ LR|default:'0' }}");
+        var knn = parseFloat("{{ KNN|default:'0' }}");
+
+        var ctx = document.getElementById('r2_scoreChart').getContext('2d');
+        var accuracyChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Random Forest', 'SVM', 'Logistic Regression', 'KNN'],
+                datasets: [{
+                    label: 'R² Score',
+                    data: [rf, svm, lr, knn],
+                    backgroundColor: [
+                        'rgba(224, 28, 46, 0.2)',
+                        'rgba(255, 193, 7, 0.2)',
+                        'rgba(40, 167, 69, 0.2)',
+                        'rgba(23, 162, 184, 0.2)'
+                    ],
+                    borderColor: [
+                        'rgba(224, 28, 46, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(40, 167, 69, 1)',
+                        'rgba(23, 162, 184, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 1,
+                        ticks: {
+                            font: {
+                                size: 14,
+                                family: "'Space Mono', monospace"
+                            },
+                            color: '#7a7a8a'
+                        },
+                        grid: {
+                            color: 'rgba(224, 28, 46, 0.1)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 13,
+                                family: "'Rajdhani', sans-serif",
+                                weight: '600'
+                            },
+                            color: '#7a7a8a'
+                        },
+                        grid: {
+                            color: 'rgba(224, 28, 46, 0.05)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            font: {
+                                size: 14,
+                                family: "'Rajdhani', sans-serif",
+                                weight: '600'
+                            },
+                            color: '#222225'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+    <!-- Footer Start -->
+    <footer class="site-footer wow fadeIn" data-wow-delay="0.1s">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">Address</h5>
+                    <div class="footer-contact-item">
+                        <i class="fa fa-map-marker-alt"></i>
+                        Syamala Nagar, Rajahmundry
+                    </div>
+                    <div class="footer-contact-item">
+                        <i class="fa fa-phone-alt"></i>
+                        98789432900
+                    </div>
+                    <div class="footer-contact-item">
+                        <i class="fa fa-envelope"></i>
+                        Quicsecure05@gmail.com
+                    </div>
+                    <div class="footer-social mt-3">
+                        <a href=""><i class="fab fa-twitter"></i></a>
+                        <a href=""><i class="fab fa-facebook-f"></i></a>
+                        <a href=""><i class="fab fa-youtube"></i></a>
+                        <a href=""><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">About</h5>
+                    <p class="footer-about-text">
+                        QUICsecure is a machine learning based web platform designed to detect malicious network traffic in encrypted QUIC and HTTP/3 environments. By analyzing traffic behavior patterns, the system improves network security, enhances reliability, and enables accurate identification of intrusion and DDoS attacks in modern high-speed web communications.
+                    </p>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">Quick Links</h5>
+                    <div class="footer-links">
+                        <a href="">Home</a>
+                        <a href="">Contact Us</a>
+                        <a href="">About Us</a>
+                        <a href="">Admin</a>
+                        <a href="">User</a>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">Countries</h5>
+                    <div class="footer-map">
+                        <img src="{% static 'img/map.png' %}" alt="Map" class="img-fluid">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer End -->
+
+    <!-- Copyright Start -->
+    <div class="copyright-bar">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    &copy; <a href="#">QUICSecure</a>, 2026 All Rights Reserved
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    Designed By <a href="https://htmlcodex.com">QUICSecure Team</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Copyright End -->
+
+    <!-- Back to Top -->
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'lib/wow/wow.min.js' %}"></script>
+    <script src="{% static 'lib/easing/easing.min.js' %}"></script>
+    <script src="{% static 'lib/waypoints/waypoints.min.js' %}"></script>
+    <script src="{% static 'lib/counterup/counterup.min.js' %}"></script>
+    <script src="{% static 'lib/owlcarousel/owl.carousel.min.js' %}"></script>
+    <script src="{% static 'lib/isotope/isotope.pkgd.min.js' %}"></script>
+    <script src="{% static 'lib/lightbox/js/lightbox.min.js' %}"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+
+    <!-- SweetAlert Messages -->
+    {% if messages %}
+    {% for message in messages %}
+    {% if message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}
+    <script>
+        swal({
+            title: "Success!",
+            text: "{{message}}",
+            icon: "success",
+            button: "OK",
+        });
+    </script>
+    {% elif message.level == DEFAULT_MESSAGE_LEVELS.WARNING %}
+    <script>
+        swal({
+            title: "Warning",
+            text: "{{message}}",
+            icon: "warning",
+            button: "OK",
+        });
+    </script>
+    {% elif message.level == DEFAULT_MESSAGE_LEVELS.INFO %}
+    <script>
+        swal({
+            title: "Info",
+            text: "{{message}}",
+            icon: "info",
+            button: "OK",
+        });
+    </script>
+    {% elif message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}
+    <script>
+        swal({
+            title: "Error",
+            text: "{{message}}",
+            icon: "error",
+            button: "OK",
+        });
+    </script>
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+</body>
+
+</html>

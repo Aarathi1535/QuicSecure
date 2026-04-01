@@ -1,0 +1,1035 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Traffic-flood-detection</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="{% static 'img/favicon.ico' %}" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Exo+2:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="{% static 'lib/animate/animate.min.css' %}" rel="stylesheet">
+    <link href="{% static 'lib/owlcarousel/assets/owl.carousel.min.css' %}" rel="stylesheet">
+    <link href="{% static 'lib/lightbox/css/lightbox.min.css' %}" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark-bg: #f8f9fa;     /* page background */
+            --panel: #ffffff;       /* cards */
+            --panel2: #f1f3f5;      /* inputs */
+            --text: #212529;        /* main text */
+            --muted: #6c757d;       /* secondary text */
+            --border: rgba(0, 0, 0, 0.1);
+            --red: #e01c2e;
+            --red-dim: #c1121f;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text);
+            font-family: var(--body-font);
+            font-weight: 300;
+            overflow-x: hidden;
+        }
+
+        /* ─── SPINNER ─── */
+        #spinner {
+            background: var(--dark-bg) !important;
+        }
+        .spinner-border {
+            color: var(--red) !important;
+        }
+
+        /* ─── TOPBAR ─── */
+        .topbar {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+        }
+        .topbar-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0.6rem 0;
+        }
+        .topbar-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            color: var(--muted);
+            letter-spacing: 0.06em;
+        }
+        .topbar-item .icon-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(224, 28, 46, 0.12);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--red);
+            font-size: 0.6rem;
+        }
+        .topbar-left, .topbar-right {
+            display: flex;
+            gap: 1.8rem;
+        }
+
+        /* ─── NAVBAR ─── */
+        .main-navbar {
+            background: rgba(13,13,15,0.92) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem !important;
+            position: sticky !important;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar-brand .brand-text {
+            font-family: var(--head);
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--red) !important;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .brand-text span {
+            color: #fff;
+        }
+        .main-navbar .nav-link {
+            font-family: var(--head);
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted) !important;
+            padding: 1.3rem 1rem !important;
+            position: relative;
+            transition: color 0.25s;
+        }
+        .main-navbar .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 1rem;
+            right: 1rem;
+            height: 2px;
+            background: var(--red);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        .main-navbar .nav-link:hover,
+        .main-navbar .nav-link.active {
+            color: #fff !important;
+        }
+        .main-navbar .nav-link:hover::after,
+        .main-navbar .nav-link.active::after {
+            transform: scaleX(1);
+        }
+        .social-pill {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 0.65rem;
+            transition: all 0.25s;
+            text-decoration: none;
+        }
+        .social-pill:hover {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fff;
+        }
+        /* ─── HERO CAROUSEL ─── */
+        .hero-section {
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-slide {
+            position: relative;
+            min-height: 92vh;
+            display: flex;
+            align-items: center;
+        }
+        .hero-slide img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: none;
+        }
+        .hero-slide::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: none;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--red);
+            border: 1px solid var(--border);
+            background: rgba(224,28,46,0.06);
+            padding: 0.35rem 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+        .hero-tag::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--red);
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%,100% { opacity:1; transform:scale(1); }
+            50%      { opacity:0.4; transform:scale(0.6); }
+        }
+        .hero-title {
+            font-family: var(--head);
+            font-size: clamp(2.8rem, 6vw, 5rem);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.05;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+        .hero-title .accent { color: var(--red); }
+        .hero-body {
+            font-family: var(--body-font);
+            font-size: 1rem;
+            font-weight: 300;
+            color: rgba(232,232,236,0.7);
+            max-width: 560px;
+            line-height: 1.8;
+        }
+        /* grid-line decorations */
+        .hero-grid-lines {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .hero-grid-lines::before,
+        .hero-grid-lines::after {
+            content: '';
+            position: absolute;
+            background: rgba(224,28,46,0.07);
+        }
+        .hero-grid-lines::before {
+            top: 0; bottom: 0;
+            left: 33%;
+            width: 1px;
+        }
+        .hero-grid-lines::after {
+            left: 0; right: 0;
+            top: 50%;
+            height: 1px;
+        }
+        /* corner brackets */
+        .bracket {
+            position: absolute;
+            width: 60px; height: 60px;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .bracket.tl { top:2rem; left:2rem; border-top:2px solid var(--red); border-left:2px solid var(--red); }
+        .bracket.br { bottom:2rem; right:2rem; border-bottom:2px solid var(--red); border-right:2px solid var(--red); }
+
+        /* ─── SECTION DIVIDER ─── */
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        .section-label .bar {
+            width: 40px; height: 2px;
+            background: var(--red);
+        }
+        .section-label span {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--red);
+        }
+        .section-title {
+            font-family: var(--head);
+            font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text); 
+            margin-bottom: 1.5rem;
+        }
+
+        /* ─── ABSTRACT SECTION ─── */
+        .abstract-section {
+            background: var(--panel);
+            padding: 0;
+            margin: 5rem 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .abstract-img-wrap {
+            position: relative;
+            min-height: 480px;
+        }
+        .abstract-img-wrap img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: none;
+        }
+        .abstract-img-wrap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: none;
+        }
+        .abstract-content {
+            padding: 4rem 3rem 4rem 4rem;
+        }
+        .abstract-text {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: var(--text); 
+            text-align: justify;
+        }
+
+        /* ─── PORTFOLIO / ATTACK CARDS ─── */
+        .attacks-section {
+            padding: 5rem 0;
+        }
+        .attacks-section .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+        .attack-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+            position: relative;
+        }
+        .attack-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--red);
+            box-shadow: 0 20px 50px rgba(224,28,46,0.18);
+        }
+        .attack-card-img {
+            position: relative;
+            overflow: hidden;
+            height: 210px;
+        }
+        .attack-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.55) saturate(0.5);
+            transition: filter 0.4s ease, transform 0.4s ease;
+        }
+        .attack-card:hover .attack-card-img img {
+            filter: brightness(0.75) saturate(0.7);
+            transform: scale(1.06);
+        }
+        .attack-card-img .card-overlay-actions {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            opacity: 0;
+            background: rgba(13,13,15,0.55);
+            transition: opacity 0.3s;
+        }
+        .attack-card:hover .card-overlay-actions { opacity: 1; }
+        .card-overlay-actions a {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: var(--red);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.75rem;
+            transition: background 0.25s;
+            text-decoration: none;
+        }
+        .card-overlay-actions a:hover { background: var(--red-dim); }
+        .attack-card-body {
+            padding: 1.4rem 1.5rem 1.6rem;
+        }
+        .attack-card-type {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 0.5rem;
+        }
+        .attack-card-title {
+            font-family: var(--head);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.5;
+            margin: 0;
+        }
+        .attack-card-number {
+            position: absolute;
+            top: 0.6rem; right: 0.8rem;
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.12);
+            letter-spacing: 0.1em;
+        }
+
+        /* ─── FEATURE SECTION ─── */
+        .feature-section {
+            background: var(--panel);
+            margin: 0 0 5rem;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .feature-content {
+            padding: 4.5rem 4rem 4.5rem 3rem;
+        }
+        .feature-text {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: var(--text);
+            text-align: justify;
+        }
+        .feature-img-wrap {
+            position: relative;
+            min-height: 480px;
+        }
+        .feature-img-wrap img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: none;
+        }
+        .feature-img-wrap::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: none;
+            z-index: 1;
+        }
+
+        /* ─── FOOTER ─── */
+        .site-footer {
+            background: var(--panel);
+            border-top: 1px solid var(--border);
+            padding: 5rem 0 3rem;
+        }
+        .footer-heading {
+            font-family: var(--head);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.75rem;
+        }
+        .footer-heading::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 28px; height: 2px;
+            background: var(--red);
+        }
+        .footer-contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--text);
+            margin-bottom: 0.75rem;
+            font-family: var(--mono);
+        }
+        .footer-contact-item i { color: var(--red); font-size: 0.7rem; }
+        .footer-about-text {
+            font-size: 0.85rem;
+            line-height: 1.8;
+            color: var(--text);
+        }
+        .footer-links a {
+            display: block;
+            font-family: var(--head);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            transition: color 0.2s, padding-left 0.2s;
+        }
+        .footer-links a:hover { color: var(--red); padding-left: 6px; }
+        .footer-social a {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            font-size: 0.65rem;
+            transition: all 0.25s;
+            text-decoration: none;
+            margin-right: 0.4rem;
+        }
+        .footer-social a:hover {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fff;
+        }
+        .footer-map img {
+            filter: grayscale(1) brightness(0.45) sepia(0.2);
+            transition: filter 0.3s;
+        }
+        .footer-map img:hover { filter: grayscale(0.6) brightness(0.6); }
+
+        /* ─── COPYRIGHT ─── */
+        .copyright-bar {
+            background: #000;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            padding: 1rem 0;
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            color: var(--text);
+        }
+        .copyright-bar a { color: var(--red); text-decoration: none; }
+
+        /* ─── BACK TO TOP ─── */
+        .back-to-top {
+            background: var(--red) !important;
+            border: none !important;
+            border-radius: 0 !important;
+            width: 42px !important; height: 42px !important;
+        }
+        .back-to-top:hover { background: var(--red-dim) !important; }
+
+        /* ─── OWL CAROUSEL overrides ─── */
+        .owl-carousel-item::before,
+        .owl-carousel-item::after {
+            background: none !important;
+            opacity: 0 !important;
+            content: none !important;
+        }
+        .carousel-inner { background: transparent !important; }
+        .owl-carousel-item img { filter: none !important; }
+        .header-carousel h1,
+        .header-carousel p { text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 991px) {
+            .topbar { display: none; }
+            .abstract-content { padding: 2.5rem 1.5rem; }
+            .feature-content { padding: 2.5rem 1.5rem; }
+            .abstract-img-wrap,
+            .feature-img-wrap { min-height: 280px; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Spinner Start -->
+    <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+    <!-- Spinner End -->
+
+
+    <!-- Topbar Start -->
+    <div class="topbar d-none d-lg-block">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <div class="topbar-item">
+                    <div class="icon-dot"><i class="fa fa-map-marker-alt"></i></div>
+                    Surampalem, Kakinada
+                </div>
+                <div class="topbar-item">
+                    <div class="icon-dot"><i class="fa fa-envelope-open"></i></div>
+                    Quicsecure05@gmail.com
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-item">
+                    <div class="icon-dot"><i class="fa fa-phone-alt"></i></div>
+                    98789432900
+                </div>
+                <div class="topbar-item">
+                    <div class="icon-dot"><i class="far fa-clock"></i></div>
+                    Mon – Sat &nbsp;08:00 AM – 05:00 PM
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Topbar End -->
+
+
+    <!-- Navbar Start -->
+    <nav class="navbar navbar-expand-lg main-navbar p-0">
+        <div class="container-fluid px-4 px-lg-5">
+            <a href="{% static 'index.html' %}" class="navbar-brand d-flex align-items-center">
+                <div class="brand-text">QUIC<span>Secure</span></div>
+            </a>
+            <button type="button" class="navbar-toggler border-0" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto py-4 py-lg-0">
+                    <a href="{% url 'index' %}" class="nav-item nav-link active">Home</a>
+                    <a href="{% url 'about' %}" class="nav-item nav-link">About</a>
+                    <a href="{% url 'login' %}" class="nav-item nav-link">User</a>
+                    <a href="{% url 'admin' %}" class="nav-item nav-link">Admin</a>
+                    <a href="{% url 'contact' %}" class="nav-item nav-link">Contact</a>
+                </div>
+                <div class="d-none d-lg-flex align-items-center gap-1 ms-3">
+                    <a class="social-pill" href=""><i class="fab fa-facebook-f"></i></a>
+                    <a class="social-pill" href=""><i class="fab fa-twitter"></i></a>
+                    <a class="social-pill" href=""><i class="fab fa-linkedin-in"></i></a>
+                    <a class="social-pill" href=""><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- Navbar End -->
+
+
+    <!-- Carousel / Hero Start -->
+    <div class="hero-section">
+        <div class="owl-carousel header-carousel position-relative">
+
+            <div class="owl-carousel-item hero-slide">
+                <img src="{% static 'img/img1.jpg' %}" alt="">
+                <div class="hero-grid-lines"></div>
+                <div class="bracket tl"></div>
+                <div class="bracket br"></div>
+                <div class="hero-content">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-12 col-lg-8 text-center">
+                                <div class="hero-tag animated slideInDown">Network Security System</div>
+                                <h1 class="hero-title animated slideInDown">
+                                    Traffic <span class="accent">Flood</span><br>Detection
+                                </h1>
+                                <p class="hero-body mx-auto animated slideInDown">
+                                    Traffic Flood Detection in Wireless Sensor Networks (WSNs),
+                                    combining rule-based checks for efficiency with machine learning
+                                    for detailed analysis.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="owl-carousel-item hero-slide">
+                <img src="{% static 'img/img2.jpg' %}" alt="">
+                <div class="hero-grid-lines"></div>
+                <div class="bracket tl"></div>
+                <div class="bracket br"></div>
+                <div class="hero-content">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-12 col-lg-8 text-center">
+                                <div class="hero-tag animated slideInDown">Network Security System</div>
+                                <h1 class="hero-title animated slideInDown">
+                                    Traffic <span class="accent">Flood</span><br>Detection
+                                </h1>
+                                <p class="hero-body mx-auto animated slideInDown">
+                                    Traffic Flood Detection in Wireless Sensor Networks (WSNs),
+                                    combining rule-based checks for efficiency with machine learning
+                                    for detailed analysis.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="owl-carousel-item hero-slide">
+                <img src="{% static 'img/img3.jpg' %}" alt="">
+                <div class="hero-grid-lines"></div>
+                <div class="bracket tl"></div>
+                <div class="bracket br"></div>
+                <div class="hero-content">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-12 col-lg-8 text-center">
+                                <div class="hero-tag animated slideInDown">Network Security System</div>
+                                <h1 class="hero-title animated slideInDown">
+                                    Traffic <span class="accent">Flood</span><br>Detection
+                                </h1>
+                                <p class="hero-body mx-auto animated slideInDown">
+                                    Traffic Flood Detection in Wireless Sensor Networks (WSNs),
+                                    combining rule-based checks for efficiency with machine learning
+                                    for detailed analysis.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <!-- Carousel / Hero End -->
+
+
+    <!-- Abstract Start -->
+    <div class="abstract-section wow fadeIn" data-wow-delay="0.3s">
+        <div class="container-fluid p-0">
+            <div class="row g-0">
+                <div class="col-lg-6 abstract-img-wrap">
+                    <img src="{% static 'img/abstract.jpg' %}" alt="">
+                </div>
+                <div class="col-lg-6 abstract-content">
+                    <div class="section-label">
+                        <div class="bar"></div>
+                        <span>Overview</span>
+                    </div>
+                    <h2 class="section-title">Abstract</h2>
+                    <p class="abstract-text">
+                        In order to ensure dependability of connected devices, machine learning is used in the analysis
+                        of network traffic to enable faster detection of abnormal
+                        behavior and congestion. The use of machine learning
+                        techniques enhances the capacity for handling traffic
+                        and helps to maintain service quality. Additionally, the
+                        purpose of machine learning on securing networks is to
+                        detect anomalies, classify traffic in real time, in order
+                        to optimize network performance and detect potential
+                        threats. We applied machine learning algorithms to
+                        distinguish between normal traffic and potential HTTP/3
+                        flood. Additionally, we created a dataset of traffic samples
+                        with 23 features classified into six subcategories. We used four supervised classification algorithms,
+                        namely Support Vector Machine (SVM), Logistic Regression, Random Forest, and K-Nearest Neighbors (KNN).
+                        These algorithms are a type of supervised classification
+                        algorithm. They were instrumental in training datasets of
+                        network traffic, which were meticulously labeled to differentiate between Distributed Denial-of-Service (DDoS)
+                        attacks and regular traffic.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Abstract End -->
+
+
+    <!-- Attacks / Portfolio Start -->
+    <div class="attacks-section container-xxl">
+        <div class="container">
+            <div class="section-header wow fadeInUp" data-wow-delay="0.1s">
+                <div class="section-label" style="justify-content:center;">
+                    <div class="bar"></div>
+                    <span>Threat Taxonomy</span>
+                    <div class="bar"></div>
+                </div>
+                <h2 class="section-title text-center">Types of Flooding Attacks</h2>
+            </div>
+
+            <div class="row g-4 portfolio-container">
+
+                <div class="col-lg-4 col-md-6 portfolio-item first wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="attack-card">
+                        <span class="attack-card-number">01</span>
+                        <div class="attack-card-img">
+                            <img src="{% static 'img/port1.jpg' %}" alt="">
+                            <div class="card-overlay-actions">
+                                <a href="{% static 'img/port1.jpg' %}" data-lightbox="portfolio"><i class="fa fa-eye"></i></a>
+                                <a href=""><i class="fa fa-link"></i></a>
+                            </div>
+                        </div>
+                        <div class="attack-card-body">
+                            <p class="attack-card-type">DoS Flooding</p>
+                            <h5 class="attack-card-title">A single source sends a large volume of traffic to exhaust the target's resources</h5>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 portfolio-item second wow fadeInUp" data-wow-delay="0.2s">
+                    <div class="attack-card">
+                        <span class="attack-card-number">02</span>
+                        <div class="attack-card-img">
+                            <img src="{% static 'img/port2.jpg' %}" alt="">
+                            <div class="card-overlay-actions">
+                                <a href="{% static 'img/port2.jpg' %}" data-lightbox="portfolio"><i class="fa fa-eye"></i></a>
+                                <a href=""><i class="fa fa-link"></i></a>
+                            </div>
+                        </div>
+                        <div class="attack-card-body">
+                            <p class="attack-card-type">Application Layer Flooding</p>
+                            <h5 class="attack-card-title">Targets application-specific resources, like HTTP or DNS services, causing high server load.</h5>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 portfolio-item first wow fadeInUp" data-wow-delay="0.3s">
+                    <div class="attack-card">
+                        <span class="attack-card-number">03</span>
+                        <div class="attack-card-img">
+                            <img src="{% static 'img/port3.jpg' %}" alt="">
+                            <div class="card-overlay-actions">
+                                <a href="{% static 'img/port3.jpg' %}" data-lightbox="portfolio"><i class="fa fa-eye"></i></a>
+                                <a href=""><i class="fa fa-link"></i></a>
+                            </div>
+                        </div>
+                        <div class="attack-card-body">
+                            <p class="attack-card-type">DDoS Flooding</p>
+                            <h5 class="attack-card-title">Multiple sources or a botnet send a large volume of traffic, making it harder to identify the attack's origin and stop it.</h5>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 portfolio-item second wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="attack-card">
+                        <span class="attack-card-number">04</span>
+                        <div class="attack-card-img">
+                            <img src="{% static 'img/port4.jpg' %}" alt="">
+                            <div class="card-overlay-actions">
+                                <a href="{% static 'img/port4.jpg' %}" data-lightbox="portfolio"><i class="fa fa-eye"></i></a>
+                                <a href=""><i class="fa fa-link"></i></a>
+                            </div>
+                        </div>
+                        <div class="attack-card-body">
+                            <p class="attack-card-type">Protocol Attacks</p>
+                            <h5 class="attack-card-title">Exploit specific protocols like TCP, exhausting connection tables or causing session timeouts.</h5>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 portfolio-item first wow fadeInUp" data-wow-delay="0.2s">
+                    <div class="attack-card">
+                        <span class="attack-card-number">05</span>
+                        <div class="attack-card-img">
+                            <img src="{% static 'img/port5.jpg' %}" alt="">
+                            <div class="card-overlay-actions">
+                                <a href="{% static 'img/port5.jpg' %}" data-lightbox="portfolio"><i class="fa fa-eye"></i></a>
+                                <a href=""><i class="fa fa-link"></i></a>
+                            </div>
+                        </div>
+                        <div class="attack-card-body">
+                            <p class="attack-card-type">ICMP Flood Detection</p>
+                            <h5 class="attack-card-title">Detects attacks using ICMP (ping) requests, where the attacker overwhelms the network by sending continuous ping requests.</h5>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6 portfolio-item second wow fadeInUp" data-wow-delay="0.3s">
+                    <div class="attack-card">
+                        <span class="attack-card-number">06</span>
+                        <div class="attack-card-img">
+                            <img src="{% static 'img/port6.jpg' %}" alt="">
+                            <div class="card-overlay-actions">
+                                <a href="{% static 'img/port6.jpg' %}" data-lightbox="portfolio"><i class="fa fa-eye"></i></a>
+                                <a href=""><i class="fa fa-link"></i></a>
+                            </div>
+                        </div>
+                        <div class="attack-card-body">
+                            <p class="attack-card-type">DNS Amplification Attack Detection</p>
+                            <h5 class="attack-card-title">Detects DNS-based attacks where attackers send small requests that trigger large responses from DNS servers to flood the target.</h5>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- Attacks / Portfolio End -->
+
+
+    <!-- Feature Start -->
+    <div class="feature-section wow fadeIn" data-wow-delay="0.3s">
+        <div class="container-fluid p-0">
+            <div class="row g-0">
+                <div class="col-lg-6 feature-content">
+                    <div class="section-label">
+                        <div class="bar"></div>
+                        <span>Methodology</span>
+                    </div>
+                    <h2 class="section-title">Traffic Flood Detection</h2>
+                    <p class="feature-text">
+                        In this study, we used machine learning techniques to
+                        analyze network traffic data for DDoS attack detection.
+                        Our approach involved designing a container-based network
+                        architecture to capture data and extracting relevant features.
+                        Four supervised classification methods (SVM, Logistic Regression, Random Forest, and KNN) were applied to labeled
+                        datasets, distinguishing between DDoS attacks and normal
+                        traffic. Notably, Random Forest exhibited superior performance across all datasets, but there is room for improvement
+                        in our work. Highlighting our contributions, features related
+                        to packet size, traffic throughput, and the QUIC protocol
+                        proved more influential in sample classification. Attributes
+                        such as packet and byte rate per second, individual connections detected, and standard deviation of packet size were
+                        particularly significant. Acknowledging the dataset variations, we found that incoming unidirectional traffic samples
+                        performed better than bidirectional and outgoing unidirectional samples. Despite the overall success of the learning
+                        algorithms, especially Random Forest, which excelled in our
+                        study context, we deliberately focused on the QUIC protocol
+                        and a specific DDoS attack type, HTTP Get flood. It's
+                        important to note that our work relies on simulated network
+                        traffic data, and real-time DDoS attack detection may pose
+                        additional challenges.
+                    </p>
+                </div>
+                <div class="col-lg-6 feature-img-wrap">
+                    <img src="{% static 'img/carousel-12.jpg' %}" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Feature End -->
+
+
+    <!-- Footer Start -->
+    <footer class="site-footer wow fadeIn" data-wow-delay="0.1s">
+        <div class="container">
+            <div class="row g-5">
+
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">Address</h5>
+                    <div class="footer-contact-item">
+                        <i class="fa fa-map-marker-alt"></i>
+                        Surampalem, Kakinada
+                    </div>
+                    <div class="footer-contact-item">
+                        <i class="fa fa-phone-alt"></i>
+                        98789432900
+                    </div>
+                    <div class="footer-contact-item">
+                        <i class="fa fa-envelope"></i>
+                        Quicsecure05@gmail.com
+                    </div>
+                    <div class="footer-social mt-3">
+                        <a href=""><i class="fab fa-twitter"></i></a>
+                        <a href=""><i class="fab fa-facebook-f"></i></a>
+                        <a href=""><i class="fab fa-youtube"></i></a>
+                        <a href=""><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">About</h5>
+                    <p class="footer-about-text">
+                        QUICsecure is a machine learning based web platform designed to detect malicious network traffic in encrypted QUIC and HTTP/3 environments. By analyzing traffic behavior patterns, the system improves network security, enhances reliability, and enables accurate identification of intrusion and DDoS attacks in modern high-speed web communications.
+                    </p>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">Quick Links</h5>
+                    <div class="footer-links">
+                        <a href="{% url 'index' %}">Home</a>
+                        <a href="{% url 'about' %}">About</a>
+                        <a href="{% url 'login' %}">User</a>
+                        <a href="{% url 'admin' %}">Admin</a>
+                        <a href="{% url 'contact' %}">Contact</a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">Countries</h5>
+                    <div class="footer-map">
+                        <img src="{% static 'img/map.png' %}" alt="Map" class="img-fluid">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </footer>
+    <!-- Footer End -->
+
+
+    <!-- Copyright Start -->
+    <div class="copyright-bar">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    &copy; <a href="#">QuicSecure</a>, 2026 All Rights Reserved
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Copyright End -->
+
+
+    <!-- Back to Top -->
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'lib/wow/wow.min.js' %}"></script>
+    <script src="{% static 'lib/easing/easing.min.js' %}"></script>
+    <script src="{% static 'lib/waypoints/waypoints.min.js' %}"></script>
+    <script src="{% static 'lib/counterup/counterup.min.js' %}"></script>
+    <script src="{% static 'lib/owlcarousel/owl.carousel.min.js' %}"></script>
+    <script src="{% static 'lib/isotope/isotope.pkgd.min.js' %}"></script>
+    <script src="{% static 'lib/lightbox/js/lightbox.min.js' %}"></script>
+
+    <!-- Template Javascript -->
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+
+</html>
