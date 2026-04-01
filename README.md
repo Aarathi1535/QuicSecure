@@ -1,4 +1,4 @@
-#Steps to run the project:
+# Steps to run the project:
 ```
 py -3.10 -m venv venv
 .\venv\Scripts\activate
